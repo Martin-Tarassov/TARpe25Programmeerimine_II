@@ -154,6 +154,71 @@ namespace ShopTARpe25.RealEstateTest
             Assert.Null(result);
         }
 
+        //test kontrollib ,et RealEstate RoowNumber-i uuendamisel muutuks see DB-s ära
+        [Fact]
+        public async Task Should_UpdateRealEstateRoomNumber_WhenUpdateNr()
+        {
+            //arrange
+            RealEstateDto dto = MockRealEstateData();
+            var createRealEstate = await Svc<IRealEstateServices>().Create(dto);
+
+            RealEstateDto updateDto = MockRealEstateDataUpdate();
+
+            //act
+            updateDto.RoomNumber = 10;
+            var result = await Svc<IRealEstateServices>().Update(updateDto);
+
+            //assert
+            Assert.Equal(10, result.RoomNumber);
+            Assert.NotEqual(createRealEstate.RoomNumber, result.RoomNumber);
+        }
+        //kontrollime, kas ModifiedAt muutub peale uuendamist
+        [Fact]
+        public async Task ShouldUpdateModifiedAt_WhenUpdateData()
+        {
+            //arrange
+            var create = await Svc<IRealEstateServices>().Create(MockRealEstateData());
+
+            //act
+            var update = await Svc<IRealEstateServices>().Update(MockRealEstateDataUpdate());
+
+            //assert
+            Assert.NotEqual(create.ModifiedAt, update.ModifiedAt);
+        }
+
+        //Kasuta Assert.NotNull ja Assert.Null, et kontrollida, kas objekt leiti.
+        //Kasuta Assert.Equal, et kontrollida oodatud väärtusi.
+        //Kasuta Assert.NotEqual, et kontrollida, et väärtus muutus.
+        //Kasuta Assert.ThrowsAsync<TException>, kui teenus peab vigase sisendi korral erindi viskama.
+        //Kasuta Assert.InRange, kui väärtus peab jääma lubatud vahemikku.
+        [Fact]
+        public async Task ShouldNot_CreateRealEstate_WhenRequiredDataIsNull()
+        {
+            // Arrange
+            RealEstateDto dto = new()
+            {
+               Area = 50,
+               Address = null,
+               RoomNumber = 1, 
+               BuildingType = null,
+            };
+            await Assert.ThrowsAsync<DbUpdateException>(async () =>
+            await Svc<IRealEstateServices>().Create(dto));
+        }
+
+        [Fact]
+        public async Task Should_CreateRealEstate_WhenAreaIsInRange()
+        {
+            // Arrange
+            RealEstateDto dto = MockRealEstateData();
+
+            // Act
+            var result = await Svc<IRealEstateServices>().Create(dto);
+
+            // Assert
+            Assert.InRange(result.Area.Value, 1, 1000);
+        }
+
         private RealEstateDto MockRealEstateNegativeAreaData()
         {
             return new RealEstateDto
