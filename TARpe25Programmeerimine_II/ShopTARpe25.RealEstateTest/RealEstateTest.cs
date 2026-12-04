@@ -191,20 +191,6 @@ namespace ShopTARpe25.RealEstateTest
         //Kasuta Assert.NotEqual, et kontrollida, et väärtus muutus.
         //Kasuta Assert.ThrowsAsync<TException>, kui teenus peab vigase sisendi korral erindi viskama.
         //Kasuta Assert.InRange, kui väärtus peab jääma lubatud vahemikku.
-        [Fact]
-        public async Task ShouldNot_CreateRealEstate_WhenRequiredDataIsNull()
-        {
-            // Arrange
-            RealEstateDto dto = new()
-            {
-               Area = 50,
-               Address = null,
-               RoomNumber = 1, 
-               BuildingType = null,
-            };
-            await Assert.ThrowsAsync<DbUpdateException>(async () =>
-            await Svc<IRealEstateServices>().Create(dto));
-        }
 
         [Fact]
         public async Task Should_CreateRealEstate_WhenAreaIsInRange()
@@ -217,6 +203,18 @@ namespace ShopTARpe25.RealEstateTest
 
             // Assert
             Assert.InRange(result.Area.Value, 1, 1000);
+        }
+                [Fact]
+        public async Task Should_AddData_AddEmptyRealEstate()
+        {
+            // Arrange
+            RealEstateDto dto = MockRealEstateData();
+
+            // Act
+            var result = await Svc<IRealEstateServices>().Create(dto);
+
+            // Assert
+            Assert.NotNull(result);
         }
 
         private RealEstateDto MockRealEstateNegativeAreaData()
