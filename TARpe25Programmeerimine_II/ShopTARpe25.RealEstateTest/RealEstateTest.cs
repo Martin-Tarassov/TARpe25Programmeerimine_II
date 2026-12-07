@@ -1,6 +1,8 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using ShopTARpe25.Core.Domain;
 using ShopTARpe25.Core.Dto;
 using ShopTARpe25.Core.ServiceInterface;
+using ShopTARpe25.Data;
 
 namespace ShopTARpe25.RealEstateTest
 {
@@ -22,55 +24,73 @@ namespace ShopTARpe25.RealEstateTest
 
             var result = await Svc<IRealEstateServices>().Create(dto);
 
+            //Assert
             Assert.NotNull(result);
         }
+
         [Fact]
-        public async Task ShouldNot_GetByIdRealEstate_WhenReturnsNotEqual()
+        public async Task ShouldNot_GetByIdRealEstate_WhenReturnsEqual()
         {
-            // Arrange
-            Guid dataBaseGuid = Guid.Parse("5248caec-c78f-4c93-aa95-26be90ff57f0");
+            //Arrange
+            Guid databaseGuid = Guid.Parse("d3661e93-4701-40a7-9770-ef18cd3a3253");
             Guid wrongGuid = Guid.NewGuid();
 
-            // Act
-            await Svc<IRealEstateServices>().DetailAsync(dataBaseGuid);
+            //Act
+            await Svc<IRealEstateServices>().DetailAsync(databaseGuid);
 
-            // Assert
-            Assert.NotEqual(dataBaseGuid, wrongGuid);
+            //Assert
+            Assert.NotEqual(wrongGuid, databaseGuid);
         }
+
         [Fact]
         public async Task Should_GetByIdRealestate_WhenReturnsEqual()
         {
-            // Arrange
+            //arrange
+            Guid databaseGuid = Guid.Parse("d3661e93-4701-40a7-9770-ef18cd3a3253");
+            Guid guid = Guid.Parse("d3661e93-4701-40a7-9770-ef18cd3a3253");
 
-            Guid databaseGuid = Guid.Parse("5248caec-c78f-4c93-aa95-26be90ff57f0");
-            Guid guid = Guid.Parse("5248caec-c78f-4c93-aa95-26be90ff57f0");
-
-            // Act
+            //act
             await Svc<IRealEstateServices>().DetailAsync(guid);
 
-            // Assert
+            //assert
             Assert.Equal(databaseGuid, guid);
         }
+
         [Fact]
         public async Task Should_DeleteByIdRealEstate_WhenDeleteRealEstate()
         {
-            // arrange
+            //arrange
             RealEstateDto dto = MockRealEstateData();
 
-            // act
+            //act
+            var addRealEstate = await Svc<IRealEstateServices>().Create(dto);
+            var deleteRealEstate = await Svc<IRealEstateServices>().Delete((Guid)addRealEstate.Id);
+
+            //assert
+            Assert.Equal(addRealEstate.Id, deleteRealEstate.Id);
+        }
+
+        [Fact]
+        public async Task ShouldNot_DeleteByIdRealEstate_WhenDidNotDeleteRealestate()
+        {
+            //arrange
+            var dto = MockRealEstateData();
+
+            //act 
             var realEstate1 = await Svc<IRealEstateServices>().Create(dto);
             var realEstate2 = await Svc<IRealEstateServices>().Create(dto);
 
             var result = await Svc<IRealEstateServices>().Delete((Guid)realEstate2.Id);
 
-            // assert
+            //assert
             Assert.NotEqual(realEstate1.Id, result.Id);
         }
+
         [Fact]
-        public async Task Should_UpdateRealEstate_WhenUpdatedData()
+        public async Task Should_UpdateRealEstate_WhenUpdateData()
         {
             //arrange
-            var guid = new Guid("5248caec-c78f-4c93-aa95-26be90ff57f0");
+            var guid = new Guid("d3661e93-4701-40a7-9770-ef18cd3a3253");
 
             RealEstateDto dto = MockRealEstateData();
 
@@ -87,81 +107,86 @@ namespace ShopTARpe25.RealEstateTest
             //act
             await Svc<IRealEstateServices>().Update(dto);
 
-            //assert
+            //assert, 5tk teha
             Assert.Equal(domain.Id, guid);
             Assert.NotEqual(dto.Area, domain.Area);
             Assert.NotEqual(dto.RoomNumber, domain.RoomNumber);
+            //Võrrelda RoomNumbrit ja kasutada DoesNotMatch
+            //DoesNotMatch tahab string andmetüüpe
             Assert.DoesNotMatch(dto.RoomNumber.ToString(), domain.RoomNumber.ToString());
-            Assert.DoesNotMatch(dto.Address.ToString(), domain.Address);
+            Assert.DoesNotMatch(dto.Address, domain.Address);
         }
+
         [Fact]
-        public async Task Should_UpdateRealEstate_WhenUpdatedDataVersion2()
+        public async Task Should_UpdateRealEstate_WhenUpdateDataVersion2()
         {
-            // Arrange
+            //tuleb kasutada MockRealEstateDataUpdate ja MockRealEstateData2
             RealEstateDto dto = MockRealEstateData2();
             RealEstateDto updateDto = MockRealEstateDataUpdate();
 
-            var createdRealEstate = await Svc<IRealEstateServices>().Create(dto);
+            var createRealEstate = await Svc<IRealEstateServices>().Create(dto);
             var result = await Svc<IRealEstateServices>().Update(updateDto);
 
-            // Assert
-            Assert.DoesNotMatch(createdRealEstate.Address, result.Address);
-            Assert.NotEqual(dto.ModifiedAt, result.ModifiedAt);
+            //assert
+            Assert.DoesNotMatch(createRealEstate.Address, result.Address);
+            Assert.NotEqual(createRealEstate.ModifiedAt, result.ModifiedAt);
         }
 
         [Fact]
-        public async Task Should_UpdateRealEstate_WhenDataIsNull()
+        public async Task ShouldNot_UpdateRealEstate_WhenDidNotUpdateData()
         {
-            // Arrange
+            //arrange
+
             RealEstateDto dto = MockRealEstateData();
             RealEstateDto nullDto = MockNullRealEstateData();
 
-            // Act
             var createRealEstate = await Svc<IRealEstateServices>().Create(dto);
             var result = await Svc<IRealEstateServices>().Update(nullDto);
 
-
-            // Assert
-            Assert.NotEqual(createRealEstate.Id , result.Id);
+            //assert
+            Assert.NotEqual(createRealEstate.Id, result.Id);
             Assert.NotEqual(createRealEstate.Address, result.Address);
         }
+
         [Fact]
         public async Task ShouldCreateData_CreateRealEstateWithNegativeArea_WhenAreaIsnegative()
         {
-            // Arrange
+            //arrange
             RealEstateDto dto = MockRealEstateNegativeAreaData();
 
-            // Act
+            //act
             var result = await Svc<IRealEstateServices>().Create(dto);
 
-            // Assert
+            //assert
             Assert.NotNull(result);
         }
+
         [Fact]
-        public async Task Should_DeleteRealEstate_WhenRealEstateDisappearsFromSystem()
+        public async Task Should_RemoveRealEstateFromDatabase_WhenDelete()
         {
-            // Arrange
+            //arrange
             RealEstateDto dto = MockRealEstateData();
 
-            // Act
-            var createdRealestate = await Svc<IRealEstateServices>().Create(dto);
-            var deletedRealestate = await Svc<IRealEstateServices>().Delete((Guid)createdRealestate.Id);
+            //act
+            var createRealEstate = await Svc<IRealEstateServices>().Create(dto);
+            var deleteRealEstate = await Svc<IRealEstateServices>().Delete((Guid)createRealEstate.Id);
 
-            var result = await Svc<IRealEstateServices>().DetailAsync((Guid)createdRealestate.Id);
+            var result = await Svc<IRealEstateServices>()
+                .DetailAsync((Guid)createRealEstate.Id);
 
-            // Assert
-            Assert.Equal(createdRealestate.Id, deletedRealestate.Id);
+            //assert
+            Assert.Equal(createRealEstate.Id, deleteRealEstate.Id);
             Assert.Null(result);
         }
 
-        //test kontrollib ,et RealEstate RoowNumber-i uuendamisel muutuks see DB-s ära
+      
         [Fact]
         public async Task Should_UpdateRealEstateRoomNumber_WhenUpdateNr()
         {
             //arrange
             RealEstateDto dto = MockRealEstateData();
             var createRealEstate = await Svc<IRealEstateServices>().Create(dto);
-
+           
             RealEstateDto updateDto = MockRealEstateDataUpdate();
 
             //act
@@ -172,7 +197,7 @@ namespace ShopTARpe25.RealEstateTest
             Assert.Equal(10, result.RoomNumber);
             Assert.NotEqual(createRealEstate.RoomNumber, result.RoomNumber);
         }
-        //kontrollime, kas ModifiedAt muutub peale uuendamist
+
         [Fact]
         public async Task ShouldUpdateModifiedAt_WhenUpdateData()
         {
@@ -180,17 +205,12 @@ namespace ShopTARpe25.RealEstateTest
             var create = await Svc<IRealEstateServices>().Create(MockRealEstateData());
 
             //act
-            var update = await Svc<IRealEstateServices>().Update(MockRealEstateDataUpdate());
+            var update = await Svc<IRealEstateServices>().Update(MockRealEstateData2());
 
             //assert
             Assert.NotEqual(create.ModifiedAt, update.ModifiedAt);
-        }
 
-        //Kasuta Assert.NotNull ja Assert.Null, et kontrollida, kas objekt leiti.
-        //Kasuta Assert.Equal, et kontrollida oodatud väärtusi.
-        //Kasuta Assert.NotEqual, et kontrollida, et väärtus muutus.
-        //Kasuta Assert.ThrowsAsync<TException>, kui teenus peab vigase sisendi korral erindi viskama.
-        //Kasuta Assert.InRange, kui väärtus peab jääma lubatud vahemikku.
+        }
 
         [Fact]
         public async Task Should_CreateRealEstate_WhenAreaIsInRange()
@@ -204,17 +224,86 @@ namespace ShopTARpe25.RealEstateTest
             // Assert
             Assert.InRange(result.Area.Value, 1, 1000);
         }
-                [Fact]
-        public async Task Should_AddData_AddEmptyRealEstate()
-        {
-            // Arrange
-            RealEstateDto dto = MockRealEstateData();
 
-            // Act
+        
+
+        [Fact]
+        public async Task ShouldAddData_AddEmptyRealEstate()
+        {
+            //arrange
+            RealEstateDto dto = MockNullRealEstateData();
+
+            //act
             var result = await Svc<IRealEstateServices>().Create(dto);
 
-            // Assert
+            //assert
             Assert.NotNull(result);
+        }
+
+        //kus alguses tehakse create ja siis detailAsync 
+        [Fact]
+        public async Task Should_ReturnRealEstate_WhenCorrectDataDetailAsync()
+        {
+            //arrange
+            var dto = MockRealEstateData();
+
+            //Act
+            var create = await Svc<IRealEstateServices>().Create(dto);
+            var detail = await Svc<IRealEstateServices>().DetailAsync((Guid)create.Id);
+
+            //Assert
+            Assert.NotNull(detail);
+            Assert.Equal(create.Id, detail.Id);
+            Assert.Equal(create.Area, detail.Area);
+            Assert.Equal(create.Address, detail.Address);
+            Assert.Equal(create.RoomNumber, detail.RoomNumber);
+            Assert.Equal(create.BuildingType, detail.BuildingType);
+        }
+
+        [Fact]
+        public async Task Should_AddValidRealEstate_WhenDataIsValid()
+        {
+            // Arrange
+            var dto = MockRealEstateData();
+
+            // Act
+            var create = await Svc<IRealEstateServices>().Create(dto);
+
+            // Assert
+            Assert.IsType<int>(create.RoomNumber);
+            Assert.IsType<string>(create.Address);
+            Assert.IsType<DateTime>(create.CreatedAt);
+        }
+        [Fact]
+        public async Task Should_DeleteRelatedImages_WhendeleterealEstate()
+        {
+            var dto = MockRealEstateData();
+            var created = await Svc<IRealEstateServices>().Create(dto);
+
+            var db = Svc<ShopTARpe25Context>();
+
+            db.FileToDatabases.Add(new FileToDatabase
+            {
+                Id = Guid.NewGuid(),
+                RealEstateId = created.Id,
+                ImageTitle = "kitchen.jpg",
+                ImageData = new byte[] { 1, 2, 3, 4 }
+            });
+            db.FileToDatabases.Add(new FileToDatabase
+            {
+                Id = Guid.NewGuid(),
+                RealEstateId = created.Id,
+                ImageTitle = "livingRoom.jpg",
+                ImageData = new byte[] { 5, 6, 7, 8 }
+            });
+            await db.SaveChangesAsync();
+
+            await Svc<IRealEstateServices>().Delete((Guid)created.Id);
+
+            var leftovers = db.FileToDatabases
+                .Where(x => x.RealEstateId == created.Id)
+                .ToList();
+            Assert.Empty(leftovers);
         }
 
         private RealEstateDto MockRealEstateNegativeAreaData()
@@ -227,19 +316,6 @@ namespace ShopTARpe25.RealEstateTest
                 BuildingType = "TestBuildingType",
                 CreatedAt = DateTime.Now,
                 ModifiedAt = DateTime.Now
-            };
-        }
-
-        private RealEstateDto MockNullRealEstateData()
-        {
-            return new RealEstateDto
-            {
-                Area = null,
-                Address = "8989",
-                RoomNumber = 0,
-                BuildingType = "TestRocket",
-                CreatedAt = null,
-                ModifiedAt = null
             };
         }
 
@@ -281,5 +357,19 @@ namespace ShopTARpe25.RealEstateTest
                 ModifiedAt = DateTime.Now
             };
         }
+
+        private RealEstateDto MockNullRealEstateData()
+        {
+            return new RealEstateDto
+            {
+                Area = null,
+                Address = null,
+                RoomNumber = 0,
+                BuildingType = null,
+                CreatedAt = null,
+                ModifiedAt = null
+            };
+        }
+
     }
 }
