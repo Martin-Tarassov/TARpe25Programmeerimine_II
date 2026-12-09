@@ -77,7 +77,7 @@ namespace ShopTARpe25.ApplicationServices.Services
             return result;
         }
 
-        public async Task<RealEstate> Delete(Guid id)
+        public async Task<RealEstate> DetailAsunc(Guid id)
         {
             var result = await _context.Realestates
                 .FirstOrDefaultAsync(x => x.Id == id);

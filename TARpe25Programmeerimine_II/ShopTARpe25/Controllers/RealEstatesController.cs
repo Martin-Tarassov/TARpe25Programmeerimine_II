@@ -179,7 +179,7 @@ namespace ShopTARpe25.Controllers
         [HttpPost]
         public async Task<IActionResult> DeleteConfirmation(Guid id)
         {
-            var realEstate = await _realEstateServices.Delete(id);
+            var realEstate = await _realEstateServices.DetailAsunc(id);
 
             if (realEstate == null)
             {
