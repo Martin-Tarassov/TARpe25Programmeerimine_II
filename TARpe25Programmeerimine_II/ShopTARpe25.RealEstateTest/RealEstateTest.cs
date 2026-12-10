@@ -406,6 +406,86 @@ namespace ShopTARpe25.RealEstateTest
             Assert.Equal(roomNumber, deleted.RoomNumber);
         }
 
+        [Theory]
+        [InlineData("Tallinn", "Pärnu", 2, 4, 65.5, 120.0)]
+        [InlineData("Tartu", "Viljandi", 3, 5, 80.0, 145.5)]
+        [InlineData("Rakvere", "Haapsalu", 1, 2, 45.0, 70.0)]
+        public async Task Should_CreateFindUpdateDeleteRealEstate(
+            string originalLocation,
+            string updatedLocation,
+            int originalRoomNumber,
+            int updatedRoomNumber,
+            double originalArea,
+            double updatedArea)
+        {
+            //Arrange
+            var dto = new RealEstateDto
+            {
+                Address = updatedLocation,
+                RoomNumber = originalRoomNumber,
+                Area = originalArea,
+                BuildingType = "House",
+            };
+            var created = await Svc<IRealEstateServices>().Create(dto);
+            var found = await Svc<IRealEstateServices>().DetailAsunc((Guid)created.Id);
+
+            Assert.NotNull(created);
+            Assert.NotNull(found);
+            Assert.Equal(created.Id, found.Id);
+            Assert.Equal(updatedLocation, found.Address);
+            Assert.Equal(originalRoomNumber, found.RoomNumber);
+            Assert.Equal(originalArea, found.Area);
+
+            //act
+            RealEstateDto updateDto = new()
+            {
+                Id = found.Id,
+                Address = updatedLocation,
+                RoomNumber = updatedRoomNumber,
+                Area = updatedArea,
+                BuildingType = "House",
+                CreatedAt = created.CreatedAt
+            };
+
+            var update = await Svc<IRealEstateServices>().Create(dto);
+            var foundAfterUpdate = await Svc<IRealEstateServices>().DetailAsunc((Guid)created.Id);
+
+            var delete = await Svc<IRealEstateServices>().Create(dto);
+            var foundAfterDelete = await Svc<IRealEstateServices>().DetailAsunc((Guid)created.Id);
+
+            //assert
+            Assert.NotNull(created);
+            Assert.NotNull(found);
+            Assert.Equal(created.Id, found.Id);
+            Assert.Equal(originalLocation, found.Address);
+            Assert.Equal(originalRoomNumber, found.RoomNumber);
+            Assert.Equal(originalArea, found.Area);
+
+            Assert.NotNull(update);
+            Assert.Equal(created.Id, update.Id);
+
+            Assert.NotEqual(originalLocation, update.Address);
+            Assert.Equal(updatedLocation, update.Address);
+
+            Assert.NotEqual(originalRoomNumber, update.RoomNumber);
+            Assert.Equal(updatedRoomNumber, update.RoomNumber);
+
+            Assert.Equal(updatedArea, update.Area);
+            Assert.InRange(update.RoomNumber, 1, 20);
+
+
+            Assert.NotNull(foundAfterUpdate);
+            Assert.Equal(updatedLocation, foundAfterUpdate.Address);
+            Assert.Equal(updatedRoomNumber, foundAfterUpdate.RoomNumber);
+            Assert.Equal(updatedArea, foundAfterUpdate.Area);
+
+            //Assert kustutamine DB-st 3
+            Assert.NotNull(delete);
+            Assert.Equal(created.Id, delete.Id);
+            Assert.Null(foundAfterDelete);
+
+        }
+
 
         private RealEstateDto MockRealEstateNegativeAreaData()
         {
